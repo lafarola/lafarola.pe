@@ -1,0 +1,99 @@
+---
+title: "ENDES para investigación en salud"
+subtitle: "Del informe del INEI a los modelos de los artículos. Taller del 18 de diciembre de 2026 al 2 de enero de 2027."
+toc: false
+---
+
+::: {.card-curso}
+#### Taller avanzado, 18 de diciembre al 2 de enero
+
+Reproduces cifras oficiales de los informes de la ENDES, las presentas en gráficos, tablas y mapas, y con los mismos microdatos corres los modelos de la investigación publicada. El taller está organizado alrededor de las preguntas de investigación y sales con un portafolio de cuadernos reproducibles.
+
+**Early bird S/ 149 hasta el jueves 17 de diciembre** · regular S/ 199 ·
+institucional (3 o más, con recibo por honorarios) S/ 199 c/u · internacional
+USD 69/89.
+
+[Reserva tu lugar →](mailto:gonzalo@lafarola.pe?subject=Taller%20ENDES%20salud){.btn-farola}
+
+¿Primero quieres probar? Hay una
+[sesión introductoria gratuita el miércoles 16 de diciembre](#sesion-gratuita).
+:::
+
+## Por qué este taller
+
+Revisé más de 400 artículos que usan datos de la ENDES que fueron publicados entre 2010 y 2026. Dos preguntas cubren más de la mitad de los artículos:
+
+1. ¿La exposición a X se asocia con el resultado Y?
+2. ¿Qué factores se asocian al resultado Y?
+
+La primera es el 39 % de los artículos publicados en revistas Q1 y el 27 % en Q4; la segunda, el 15 % en Q1 y el 37 % en Q4.
+
+Otro dato: desde 2019 la razón de prevalencia desplazó al odds ratio (razón de momios) como medida preferida para responder este tipo de preguntas. 
+
+Todo esto me hizo repensar cómo organizar este taller: por la pregunta que responde cada modelo, qué supuestos pide y qué permite afirmar. Para cada pregunta estudiaremos varios artículos publicados, y veremos en qué coinciden y en qué difieren.
+
+## Tu rol en el taller
+
+Como siempre, en La Farola te entregamos el código resuelto. Pero ahora más que nunca lo importante es entender el rol del código y la razón de ser del orden en el que se realizan los pasos. En un mundo con IA, tu trabajo es dirigir, verificar y defender el análisis:
+generar código que entiendes, poder modificar fácilmente el código para realizar tu investigación, entender los resultados y discusión del modelo publicado en otros estudios y redactar una interpretación que aguante una revisión. La teoría y la preparación de datos están en videos que puedes pausar y repetir; las sesiones en vivo se dedican a mostrar el flujo de trabajo en tiempo real y poder responder preguntas y profundizar en cualquier duda que puedas tener.
+
+Cada unidad cierra con una figura: un cuadro, un gráfico de intervalos o un mapa listo para un informe o un artículo.
+
+## Parte 1. Introducción - Los informes del INEI
+
+Replicando algunos de los resultados más importantes de la ENDES entenderemos el diseño muestral y cómo construir indicadores correctamente. 
+
+**Unidad 1. La muestra.** Módulos, claves, uniones, poblaciones, factores de expansión y diseño muestral. 
+
+**Unidad 2. El denominador.** Cómo se construye un indicador: quién entra a la población, qué cuenta como caso y qué no. 
+
+**Unidad 3. Mapas y visualización.** Gráficos y mapas para los indicadores y para los resultados de los modelos del taller.
+
+## Parte 2. Los modelos - Cuadernos metodológicos reproducibles
+
+**Unidad 4. Asociación - Razón de prevalencia frente a razón de momios.**
+La pregunta más frecuente de la literatura con ENDES. La misma asociación estimada con regresión log-binomial, con Poisson de varianza robusta y con logística. ¿Por qué un OR no debe reportarse como si fuera un riesgo? ¿Cómo se eligen las covariables y qué cambia cuando se eligen por p-valor?
+
+**Unidad 5. Desigualdad - Índices de concentración.** 
+Curvas de concentración y el índice de Erreygers para medir la brecha por nivel
+socioeconómico. Descomposición de brechas y su análisis.
+
+**Unidad 6. Heterogeneidad - Multinivel e interseccionalidad.** 
+Modelo MAIHDA, nulo y ajustado, varianza entre estratos, y cómo se moderan las estimaciones de celdas pequeñas.
+
+**Unidad 7. Medición - Análisis factorial e invariancia.** 
+Análisis de ítems ordinales, correlaciones policóricas, estimación WLSMV y la comparación entre hombres y mujeres con restricciones progresivas. 
+
+## Con qué sales
+
+Portafolio de cuadernos reproducibles en R y Quarto: cifras oficiales reproducidas, mapas y gráficos, y un cuaderno por modelo con la ficha comparada de los artículos que lo usan. 
+
+Aprenderás a reconstruir y auditar una muestra ENDES, elegir el modelo según la pregunta, leer un artículo publicado y escribir una interpretación defendible.
+
+## Formato
+
+| | |
+|---|---|
+| En vivo | 2 sesiones de 3 horas: sábado 19 de diciembre y sábado 2 de enero, 9 am a 12 m (Lima) |
+| Unidades grabadas | 3 del informe y la visualización, 4 de modelos, en segmentos de 15 a 25 minutos |
+| Fechas | Videos desde el viernes 18 de diciembre; última sesión el 2 de enero de 2027 |
+
+## Precio
+
+| Tipo | Early bird (hasta jue 17 dic) | Regular |
+|---|---|---|
+| Individual | S/ 149 | S/ 199 |
+| Institucional (3+, recibo por honorarios) | S/ 199 c/u | S/ 199 c/u |
+| Internacional | USD 69 | USD 89 |
+
+[Reserva tu lugar →](mailto:gonzalo@lafarola.pe?subject=Taller%20ENDES%20salud){.btn-farola}
+
+## Sesión introductoria gratuita {#sesion-gratuita}
+
+**Miércoles 16 de diciembre, 5 a 8 pm (Lima).** Sesión especial de construcción de indicadores de los informes del INEI. Sirve para conocer el formato antes de decidir.
+
+[Inscríbete gratis a la sesión del 16 de diciembre →](https://lafarola.thinkific.com/products/live_events/endes-intro){.btn-farola}
+
+## Quién dicta
+
+Gonzalo Urbina, economista. Enseña desde hace años a investigadores y tesistas a convertir los microdatos públicos del Perú en investigación publicable. La Farola: de la data cruda al paper publicado.

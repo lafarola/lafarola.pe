@@ -1,0 +1,209 @@
+---
+title: "La cifra oficial: indicadores de la ENDES desde los microdatos"
+description: >
+  En el taller de la ENDES se reproducen desde los microdatos los indicadores
+  de los informes del INEI. Aquí la anemia infantil de 2025, con su código, y lo que se
+  puede hacer con un indicador una vez que coincide con la cifra publicada.
+author: "Gonzalo Urbina"
+date: 2026-12-08
+categories: [ENDES, salud, R]
+draft: false
+execute:
+  freeze: true
+editor: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+pacman::p_load(here, dplyr, haven, srvyr, ggplot2)
+
+ruta_2025 <- here("..", "talleres", "ENDES_POSGRADO", "datos", "2025", "tablas")
+
+options(survey.lonely.psu = "adjust")
+
+# Lee un módulo y pasa los nombres a minúscula; conserva las etiquetas.
+leer <- function(archivo) {
+  read_sav(file.path(ruta_2025, archivo)) %>% rename_with(tolower)
+}
+
+azul <- "#4A6B8A"
+naranja <- "#E07B39"
+
+tema_blog <- theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(face = "bold", color = azul),
+        plot.title.position = "plot",
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        legend.position = "bottom")
+
+
+# Porcentaje ponderado con diseño: conglomerado, estrato y peso.
+porcentaje <- function(datos, variable, upm, estrato, peso) {
+  datos %>%
+    as_survey_design(ids = {{ upm }}, strata = {{ estrato }},
+                     weights = {{ peso }}, nest = TRUE) %>%
+    summarise(pct = survey_mean({{ variable }}, vartype = c("se", "ci"),
+                                na.rm = TRUE) * 100,
+              n = unweighted(n()))
+}
+
+
+
+
+```
+
+El [taller ENDES para investigación en
+salud](/talleres/endes-salud.html) empieza por usar los microdatos de la
+ENDES para reproducir los indicadores que publica el INEI.
+
+Siempre empiezo por la cifra oficial para entender cómo se construye
+**oficialmente** el indicador que después analizaré con otras
+herramientas estadísticas.
+
+En general necesito tres cosas para poder calcular con precisión un
+indicador. Dicho de otro modo: cuando no puedo replicar el cálculo de
+una cifra oficial a la primera, estos son los tres factores que necesito
+revisar / corregir:
+
+1.  Qué combinación de valores cuentan como un caso
+2.  Qué peso tiene cada observación
+3.  Quién es parte de la población
+
+La importancia de hacer coincidir la cifra es que te confirma que estás
+usando el diseño de muestra correctamente.
+
+# Anemia
+
+El cálculo de la prevalencia de anemia es un buen ejemplo. Las variables
+que necesitamos están repartidas en tres tablas. Empezamos con la tabla
+RECH6, que tiene las variables de medición de anemia en menores de 5
+años. La unimos con la tabla RECH1 que tiene información de los miembros
+del hogar, esto será unos de nuestros filtros. Finalmente, de la tabla
+de hogares (RECH0) tomamos el factor de expansión (hv005), así como
+información de su ubicación (conglomerado hv001 y estrato hv022):
+
+```{r}
+anemia <- leer("RECH6_2025.sav") %>%
+  select(hhid, hc0, hc1, hc55, hc57, hc57a) %>%
+  left_join(leer("RECH1_2025.sav") %>% select(hhid, hvidx, hv103),
+            by = c("hhid", "hc0" = "hvidx")) %>%
+  left_join(leer("RECH0_2025.sav") %>% select(hhid, hv001, hv022, hv005), by = "hhid")
+```
+
+Hemos creado una tabla con 19298 observaciones de menores de 60 meses (5
+años). Los indicadores del INEI se enfocan en diferentes edades, en este
+ejemplo usaremos de 6 a 35 meses. En la distribución por edades de la
+tabla:
+
+```{r}
+anemia %>%
+  count(hc1) %>%
+  mutate(grupo = if_else(between(hc1, 6, 35), "6 a 35 meses", "Fuera del indicador")) %>%
+  ggplot(aes(x = hc1, y = n, fill = grupo)) +
+  geom_col(width = 0.85) +
+  scale_fill_manual(values = c("6 a 35 meses" = naranja, "Fuera del indicador" = azul)) +
+  scale_x_continuous(breaks = seq(0, 60, by = 6)) +
+  labs(title = "Niñas y niños en la tabla de hemoglobina, por edad en meses",
+       subtitle = "ENDES 2025, RECH6. Casos en la muestra, sin ponderar.",
+       x = "Edad en meses (HC1)", y = "Casos", fill = NULL,
+       caption = "Fuente: ENDES 2025 (INEI). Elaboración: La Farola.") +
+  tema_blog
+```
+
+El estimador que queremos replicar es el 34.9 % a nivel nacional:
+
+![](images/clipboard-3566800196.png)
+
+
+Primero: Qué combinación de valores cuentan como un caso. La variable que nos interesa es `hc57a`: "Nivel de anemia NUEVA DIRECTRIZ OMS 2024/RM 251-2024-MINSA". Es una variable discreta con 4 valores: 1 (grave), 2 (moderada), 3 (leve), y 4 (sin anemia). Contará como anemia cuando hc57a sea 1 o 2 o 3, y contará como sin anemia cuando hc57a sea expresamente 4. 
+
+Intuitivamente podríamos hacer el cálculo así:
+
+```{r}
+anemia %>% 
+  filter(between(hc1, 6, 35)) %>% # de 6 a 35 meses
+  mutate(anemia = case_when(
+    hc57a %in% 1:3 ~ 1, # Anemia de leve a grave
+    hc57a %in% 4 ~ 0 # Definición explícita de rechazo
+  )) %>% 
+  summarise(porcentaje = mean(anemia, na.rm = TRUE)*100)
+```
+
+Estamos lejos del resultado correcto, ni siquiera hemos considerado el
+diseño muestral.
+
+Segundo: qué peso tiene cada observación. Definimos el diseño muestral:
+
+```{r}
+anemia %>% 
+  filter(between(hc1, 6, 35)) %>% # de 6 a 35 meses
+  mutate(
+    anemia = case_when(
+      hc57a %in% 1:3 ~ 1, # Anemia de leve a grave
+      hc57a %in% 4 ~ 0 # Definición explícita de rechazo
+    ),
+    peso = hv005/1000000) %>% 
+  as_survey_design(
+    ids = hv001, 
+    strata = hv022, 
+    weights = peso, 
+    nest = TRUE) %>% 
+  summarise(porcentaje = survey_mean(anemia, na.rm = TRUE)*100)
+```
+
+Más cerca y con el beneficio de ya tener el error estándar. El paquete
+srvyr (basado en survey) es una herramienta muy útil.
+
+Tercero: quién es parte de la población. Para la ENDES esta información
+generalmente la podemos encontrar en la guía del DHS. En la guía del DHS
+7 versión 2, tenemos como definición del denominador: "Number of
+children between age 6-59 months who were measured in households
+selected for anemia testing who stayed in the household on the night
+before the survey (hv042 = 1 & hc1 in 6:59 & hc55 = 0 & hv103 = 1)"
+
+Traducción: Número de niños con una medición válida en hogares
+seleccionados para evaluación de anemia que durmieron la noche anterior
+en el hogar. En Perú frecuentemente se menciona también que pertenecen a
+hogares con la entrevista completa (hv015), aunque en 2025 esto sean
+todas las observaciones en RECH6.
+
+```{r}
+anemia %>% 
+  mutate(
+    anemia = case_when(
+      hc57a %in% 1:3 ~ 1, # Anemia de leve a grave
+      hc57a %in% 4 ~ 0 # Definición explícita de rechazo
+    ),
+    peso = hv005/1000000) %>% 
+  as_survey_design(
+    ids = hv001, 
+    strata = hv022, 
+    weights = peso, 
+    nest = TRUE) %>% 
+  filter(between(hc1, 6, 35), # 6 a 35 meses
+         hv103 == 1, # durmió en la vivienda la noche anterior
+         hc55 == 0) %>%  # hemoglobina medida)
+  summarise(porcentaje = survey_mean(anemia, na.rm = TRUE, vartype = "ci")*100)
+```
+
+Pongo el filtro luego del diseño muestral ya que afectará la forma en que survey calcula los errores. Queremos incluir todas las observaciones en el diseño para calcular errores.
+
+## En el taller
+
+Este indicador, junto con los demás indicadores principales de los informes anuales de salud y enfermedades de la ENDES, se construyen en la Parte 1 del [taller ENDES para investigación en salud](/talleres/endes-salud.html), con el
+diseño muestral y el cotejo contra la cifra publicada. En la Parte 2 usamos estos resultados como insumos para modelos de asociación, desigualdad,
+heterogeneidad y medición.
+
+Algunos de los otros resultados que veremos en el taller se pueden revisar en estos reportes automatizados (que mostraremos como desarrollar en el Taller):
+
+- [Anemia Infantil](../2026-11-18-anemia-infantil-dos-estandares/)
+- [Violencia de Pareja](../2026-11-19-violencia-de-pareja-2013-2025/)
+- [Controles Pre-Natales](../2026-11-20-controles-prenatales-2013-2025/)
+- [Atención Odontológica](../2026-11-21-atencion-odontologica-infantil-2017-2025/)
+- [Depresión](../2026-11-25-phq9-estructura-e-invariancia/)
+
+*Fuentes: INEI, microdatos de la ENDES 2025. Cifras oficiales: informe
+principal de la ENDES 2025 (anemia, gráficos 9.12 y 9.20). Cálculo en R con srvyr; varianza por linealización de Taylor.*

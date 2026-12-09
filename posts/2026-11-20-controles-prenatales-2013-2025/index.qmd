@@ -1,0 +1,159 @@
+---
+title: "Seis o más controles prenatales en la ENDES, 2013 a 2025"
+description: >
+  El indicador por área, quintil de riqueza y departamento, con trece años
+  de microdatos. Cómo se elige el embarazo que se cuenta y qué ajustes pide
+  la base.
+author: "Gonzalo Urbina"
+date: 2026-11-20
+categories: [ENDES, salud, R]
+draft: false
+---
+
+El indicador es el porcentaje de mujeres de 15 a 49 años que tuvo seis o
+más controles prenatales en el embarazo de su último nacido vivo de los 59
+meses anteriores a la entrevista. Se calcula con cuatro tablas de la ENDES:
+
+| Tabla | Unidad | Qué se toma |
+|---|---|---|
+| REC0111 | Mujer | Edad, entrevista completa, fecha de entrevista, área, departamento, quintil de riqueza, peso y diseño muestral |
+| REC91 | Mujer | Región natural |
+| REC21 | Nacimiento | El último nacido vivo (BIDX = 1) y su fecha |
+| REC41 | Atención materna | La del último nacimiento (MIDX = 1): número de controles (M14) |
+
+REC21 y REC41 tienen una fila por nacimiento. Antes de unir se deja solo el
+último nacimiento en cada una y se comprueba que queda una fila por mujer.
+La ventana de 59 meses se calcula para cada mujer con la fecha de su
+entrevista (V008) y la del nacimiento (B3), las dos en meses desde 1900.
+
+## Quiénes entran
+
+| Año | Registros | Entrevista completa, 15 a 49 años | Último nacido en 59 meses | Con seis o más |
+|---|---|---|---|---|
+| 2013 | 23.564 | 22.920 | 7.540 | 6.423 |
+| 2015 | 36.655 | 35.766 | 20.215 | 17.667 |
+| 2019 | 38.335 | 33.289 | 18.386 | 16.499 |
+| 2020 | 37.895 | 31.909 | 15.112 | 13.436 |
+| 2025 | 36.260 | 29.452 | 16.917 | 15.366 |
+
+El diseño muestral se declara con todas las mujeres de 15 a 49 años con
+entrevista completa y después se selecciona a las del dominio. En 2019 el
+cálculo coincide con lo publicado por el INEI: 89,7 % nacional, 90,5 %
+urbana, 87,2 % rural, 91,0 % Costa, 88,8 % Sierra y 86,8 % Selva, con los
+mismos tamaños de muestra.
+
+## Serie nacional y por área
+
+![](area.png)
+
+| Año | Nacional | Urbana | Rural |
+|---|---|---|---|
+| 2013 | 87,2 | 89,4 | 82,1 |
+| 2014 | 86,6 | 89,1 | 80,3 |
+| 2015 | 88,4 | 89,8 | 84,5 |
+| 2016 | 88,9 | 90,5 | 84,3 |
+| 2017 | 88,9 | 90,5 | 84,0 |
+| 2018 | 89,5 | 90,7 | 85,7 |
+| 2019 | 89,7 | 90,5 | 87,2 |
+| 2020 | 88,4 | 88,9 | 86,7 |
+| 2021 | 84,5 | 84,6 | 84,2 |
+| 2022 | 85,1 | 85,6 | 83,7 |
+| 2023 | 86,7 | 86,5 | 87,4 |
+| 2024 | 87,8 | 87,7 | 87,9 |
+| 2025 | 90,0 | 90,1 | 89,6 |
+
+El error estándar nacional está entre 0,3 y 0,5 puntos. La serie sube
+hasta 2019, baja a 84,5 % en 2021 y vuelve a 90,0 % en 2025. La baja de
+2021 y 2022 está en el área urbana; el área rural se mueve menos. La
+distancia entre áreas era de 7,3 puntos en 2013 y desde 2021 es de menos de
+1,5 puntos, con la rural por encima en 2023 y 2024.
+
+Las otras respuestas completan la distribución:
+
+![](respuestas.png)
+
+| Año | Seis o más | Uno a cinco | Cero | No sabe |
+|---|---|---|---|---|
+| 2013 | 87,2 | 10,9 | 1,7 | 0,1 |
+| 2019 | 89,7 | 9,1 | 0,9 | 0,2 |
+| 2021 | 84,5 | 14,3 | 1,1 | 0,2 |
+| 2025 | 90,0 | 9,0 | 0,9 | 0,1 |
+
+## Por quintil de riqueza
+
+![](quintiles.png)
+
+| Quintil | 2013 a 2015 | 2023 a 2025 | Diferencia |
+|---|---|---|---|
+| Q1 inferior | 79,3 | 86,8 | 7,5 |
+| Q2 | 86,6 | 87,6 | 1,0 |
+| Q3 | 88,8 | 88,3 | -0,5 |
+| Q4 | 90,9 | 88,5 | -2,4 |
+| Q5 superior | 94,3 | 91,0 | -3,3 |
+
+El quintil inferior sube 7,5 puntos y los dos superiores bajan. La
+distancia entre el quintil superior y el inferior pasa de 15,0 a 4,2
+puntos. Como en el caso del área, la convergencia viene de movimientos de
+signo contrario.
+
+## Por departamento
+
+Un departamento tiene pocas mujeres en el dominio en un solo año. La
+comparación usa dos trienios, 2013 a 2015 y 2023 a 2025, y promedia las
+tres estimaciones anuales de cada uno. A nivel nacional la diferencia es de
+0,7 puntos (de 87,4 % a 88,2 %).
+
+![](departamentos.png)
+
+![](cambio_departamentos.png)
+
+En 12 de los 25 departamentos el intervalo de la diferencia queda por
+encima de cero. Los mayores aumentos están en Ucayali (de 72,4 % a 83,6 %),
+Ayacucho (de 83,1 % a 93,0 %), Madre de Dios (de 80,1 % a 89,5 %) y Puno
+(de 78,1 % a 87,3 %). En Lima el intervalo queda por debajo de cero: de
+91,8 % a 85,9 %. En los otros 12 incluye el cero. En el último trienio los
+porcentajes más bajos son los de Ucayali (83,6 %) y Loreto (83,9 %).
+
+## Ajustes que pide la base
+
+- **Un embarazo por mujer.** Si se unen las historias de nacimiento
+  completas, las filas se multiplican y los controles de un embarazo pueden
+  quedar asociados a la fecha de otro hijo. Se filtra BIDX = 1 y MIDX = 1
+  antes de unir y se verifica que no haya CASEID repetidos.
+- **El código 98.** En M14, 98 es "no sabe", no 98 controles. Esas mujeres
+  quedan en el denominador y no suman al numerador. Son entre 13 y 75 por
+  año.
+- **El hijo no tiene que seguir vivo.** El indicador se refiere al
+  embarazo. Las madres de nacidos vivos que fallecieron después (entre 62 y
+  132 por año) se quedan.
+- **La edad es la de la madre a la entrevista.** Desde 2018 el archivo de
+  mujeres incluye a niñas de 12 a 14 años; entre 10 y 18 por año tienen un
+  último nacido en la ventana. Quedan fuera.
+- **Fuera del dominio es NA, no cero.** Las mujeres sin nacimiento en la
+  ventana siguen en la base del diseño, pero su indicador queda vacío.
+- **Nombres de variables.** En REC0111 el peso se llama `v005` en 2014 y
+  2016; en REC91 la región es `sregion` en 2014. Los nombres se pasan a
+  mayúsculas al leer.
+- **Estratos con una sola unidad primaria.** Desde 2021 hay estratos con un
+  solo conglomerado; se usó el ajuste al promedio general
+  (`survey.lonely.psu = "adjust"`).
+- **Tamaño de muestra.** En 2013 y 2014 el dominio tiene 7.540 y 8.135
+  mujeres; desde 2015, entre 15.112 (2020) y 20.215.
+
+## Límites
+
+El indicador cuenta controles declarados por la madre en un embarazo, no
+la calidad ni el momento de la atención, y no incluye otros embarazos de
+los cinco años. La baja de 2021 coincide con los años de la pandemia; aquí
+no se evaluó si cambió la forma de aplicar la encuesta. El promedio de tres
+años suaviza cambios dentro de cada trienio. Las diferencias entre áreas,
+quintiles y departamentos son descriptivas.
+
+## En el taller
+
+La atención prenatal es uno de los indicadores que reproducimos desde los microdatos en el [taller ENDES para investigación en salud](/talleres/endes-salud.html). En la Parte 1 se arman la población (el último nacimiento de los cinco años previos), el caso y el diseño muestral hasta llegar a la cifra del informe del INEI. En la Parte 2 el mismo indicador sirve de resultado para los modelos: asociación, desigualdad y heterogeneidad.
+
+*Fuente: INEI, microdatos de la ENDES 2013 a 2025, módulos de datos
+básicos de la mujer, historia de nacimientos y embarazo, parto y
+puerperio. Cálculo en R con el paquete survey; varianza por linealización
+de Taylor.* *Reporte desarrollado con inteligencia artificial a partir de código y resultados validados*

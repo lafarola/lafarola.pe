@@ -1,0 +1,159 @@
+---
+title: "El PHQ-9 en la ENDES: cuántos factores y si mide igual en hombres y mujeres"
+description: >
+  Análisis factorial confirmatorio ordinal de las nueve preguntas del PHQ-9,
+  de 2016 a 2025, y la secuencia de invariancia de medición por sexo.
+author: "Gonzalo Urbina"
+date: 2026-11-25
+categories: [ENDES, salud mental, métodos, R]
+draft: false
+---
+
+El cuestionario de salud de la ENDES aplica el PHQ-9 a las personas de 15
+años a más. Son nueve preguntas sobre los últimos 14 días, cada una con
+cuatro respuestas: para nada, varios días, la mayoría de días, casi todos
+los días. La suma va de 0 a 27, y un puntaje de 10 o más se usa como punto
+de corte para síntomas depresivos moderados o más.
+
+Antes de sumar las nueve respuestas y comparar grupos, hay dos preguntas
+que se pueden contestar con los datos:
+
+1. ¿Las nueve preguntas miden una sola cosa?
+2. ¿La miden igual en hombres y en mujeres?
+
+## Los datos
+
+Personas de 18 años a más con las nueve respuestas válidas, en la tabla
+CSALUD01. En 2019 son 31.726: 13.416 hombres y 18.310 mujeres. Las
+variables son QS700A a QS700I; la sexta pregunta del instrumento
+(sentirse mal consigo mismo) es QS700I en la ENDES, no QS700F.
+
+![](distribucion.png)
+
+La mayoría responde "para nada" en todas las preguntas: entre 64,3 % en
+"decaído, deprimido" y 91,9 % en "pensamientos de muerte". Las respuestas
+son categorías ordenadas con mucha concentración en la primera, no números
+continuos.
+
+## Cuántos factores
+
+El modelo trabaja con correlaciones policóricas y el estimador WLSMV, que
+tratan cada respuesta como ordinal:
+
+```r
+modelos <- list(
+  "Un factor" = "
+    depresion =~ phq1 + phq2 + phq3 + phq4 + phq5 + phq6 + phq7 + phq8 + phq9
+  ",
+  "Dos factores" = "
+    somatico =~ phq3 + phq4 + phq5
+    cognitivo_afectivo =~ phq1 + phq2 + phq6 + phq7 + phq8 + phq9
+  "
+)
+
+cfa(modelos[["Un factor"]], data = datos, ordered = items, estimator = "WLSMV")
+```
+
+| Modelo | CFI | TLI | RMSEA | SRMR |
+|---|---|---|---|---|
+| Un factor | 0,974 a 0,979 | 0,966 a 0,972 | 0,073 a 0,079 | 0,046 a 0,050 |
+| Dos factores | 0,977 a 0,981 | 0,968 a 0,973 | 0,071 a 0,078 | 0,044 a 0,049 |
+
+*Rango de los diez años, 2016 a 2025.*
+
+El modelo de dos factores mejora el CFI en unas dos milésimas. En 2019 la
+correlación entre los dos factores es 0,95: se distinguen poco. Con esa
+correlación, un factor es una descripción suficiente. El CFI está por
+encima de 0,95; el RMSEA, por encima de 0,06, que es el valor que suele
+usarse como referencia. Los índices no coinciden en su lectura y conviene
+reportar todos.
+
+![](cargas.png)
+
+Las cargas del modelo de un factor están entre 0,73 y 0,88 en todos los
+años. "Decaído, deprimido" tiene la carga más alta en todos los años y
+apetito está entre las más bajas. Ninguna pregunta cambia más de 0,05 de
+un año a otro.
+
+## Invariancia por sexo
+
+La invariancia se prueba con cuatro modelos, cada uno con una restricción
+más que el anterior:
+
+```r
+pasos <- list(
+  "1. Configural: misma estructura" = "",
+  "2. Métrica: mismas cargas"       = "loadings",
+  "3. Fuerte: mismos umbrales"      = c("loadings", "thresholds"),
+  "4. Estricta: mismos residuales"  = c("loadings", "thresholds", "residuals")
+)
+
+cfa(modelos[["Un factor"]], data = datos, ordered = items, estimator = "WLSMV",
+    group = "sexo", group.equal = pasos[[paso]], parameterization = "theta")
+```
+
+Si el ajuste no empeora al agregar una restricción, esa parte de la
+medición se puede tratar como igual en los dos grupos. El criterio
+habitual es que el CFI no caiga más de 0,010 y el RMSEA no suba más de
+0,015 respecto del paso anterior.
+
+| Paso | CFI | RMSEA | Cambio en CFI | Cambio en RMSEA |
+|---|---|---|---|---|
+| 1. Configural | 0,976 | 0,079 | | |
+| 2. Métrica | 0,984 | 0,061 | +0,008 | -0,018 |
+| 3. Fuerte | 0,978 | 0,067 | -0,006 | +0,006 |
+| 4. Estricta | 0,983 | 0,054 | +0,006 | -0,013 |
+
+*ENDES 2019.*
+
+En los diez años el paso fuerte es el único en que el ajuste empeora: el
+CFI cae entre 0,0059 y 0,0066 y el RMSEA sube entre 0,0050 y 0,0064.
+Los dos cambios quedan dentro del criterio. Con esa regla, las cargas y
+los umbrales se pueden tratar como iguales entre hombres y mujeres, y la
+comparación de puntajes entre sexos no está distorsionada por diferencias
+en la medición.
+
+Un detalle de la tabla: en los pasos 2 y 4 el ajuste mejora aunque el
+modelo tiene más restricciones. Con WLSMV, el chi cuadrado escalado y los
+índices que dependen de él no son comparables de forma directa entre
+modelos anidados. La prueba formal de diferencia (`lavTestLRT()`) no se
+hizo aquí; los cambios en CFI y RMSEA son una guía.
+
+## Lo que se puede comparar
+
+![](puntaje_sexo.png)
+
+Con la invariancia como respaldo, el porcentaje con puntaje de 10 o más se
+puede comparar entre sexos. En 2025 es 9,7 % en mujeres y 3,8 % en
+hombres. En todos los años el porcentaje en mujeres es al menos el doble
+que en hombres.
+
+## Ajustes que pide la base
+
+- **El orden de las preguntas.** En la ENDES la sexta pregunta del PHQ-9
+  tiene la letra I (QS700I) y las preguntas 7 a 9 son QS700F a QS700H. Se
+  ordenan según el instrumento antes de nombrarlas phq1 a phq9.
+- **Desde 2016.** El peso de las personas de 15 años a más tiene el mismo
+  nombre (PESO15_AMAS) desde ese año.
+- **Personas sin peso.** Entre 92 y 404 personas por año, desde 2017,
+  tienen las nueve respuestas pero no tienen peso. Entran al análisis
+  factorial y quedan fuera del porcentaje ponderado.
+- **El estrato está en otra tabla.** CSALUD01 trae el conglomerado y el
+  peso; el estrato (HV022) se toma de RECH0 por hogar.
+- **Edad.** El cuestionario incluye a personas de 15 a 17 años. El análisis
+  usa 18 años a más.
+
+## Límites
+
+El análisis factorial no usa los pesos de la encuesta ni el diseño
+muestral: describe la estructura en la muestra. El PHQ-9 es un instrumento
+de tamizaje, no un diagnóstico. La invariancia se probó solo por sexo; no
+por edad, área o lengua materna. Los criterios de cambio en CFI y RMSEA
+son convenciones, no pruebas.
+
+## En el taller
+
+El análisis factorial y la invariancia del PHQ-9 son la Unidad 7 del [taller ENDES para investigación en salud](/talleres/endes-salud.html): ítems ordinales, correlaciones policóricas, estimación WLSMV y la comparación entre hombres y mujeres con restricciones progresivas.
+
+*Fuente: INEI, microdatos de la ENDES 2016 a 2025, cuestionario de salud.
+Cálculo en R con los paquetes lavaan y survey.* *Reporte desarrollado con inteligencia artificial a partir de código y resultados validados*

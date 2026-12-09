@@ -21,8 +21,8 @@ website:
     left:
       - text: "Blog"
         href: blog.qmd
-      - text: "Mini-talleres"
-        href: talleres/enut-2024.qmd
+      - text: "Taller ENDES"
+        href: talleres/endes-salud.qmd
       - text: "Cursos"
         href: "https://lafarola.thinkific.com"
     right:

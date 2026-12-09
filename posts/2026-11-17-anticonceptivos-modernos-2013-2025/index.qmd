@@ -1,0 +1,102 @@
+---
+title: "Uso de anticonceptivos modernos en la ENDES, 2013 a 2025"
+description: >
+  El indicador por departamento, quintil de riqueza y región natural, con
+  trece años de microdatos. Cómo se calcula y qué ajustes pide la base.
+author: "Gonzalo Urbina"
+date: 2026-11-17
+categories: [ENDES, salud, R]
+draft: false
+---
+
+El indicador es el porcentaje de mujeres de 15 a 49 años, actualmente casadas o convivientes, que usa un método anticonceptivo moderno. Se calcula con tres tablas de la ENDES unidas por el identificador de la mujer (CASEID):
+
+| Tabla | Qué se toma |
+|------------------------------------|------------------------------------|
+| REC0111 | Edad, entrevista completa, departamento, quintil de riqueza, peso y diseño muestral |
+| RE223132 | Tipo de método que usa actualmente (V313): moderno es el código 3 |
+| RE516171 | Situación conyugal (V502): actualmente unida es el código 1 |
+
+La región natural viene de una cuarta tabla, REC91. El peso es V005 dividido entre un millón. El diseño muestral se declara con todas las mujeres con entrevista completa y después se selecciona a las unidas.
+
+## Serie nacional
+
+| Año  | \%   | Año  | \%   |
+|------|------|------|------|
+| 2013 | 51,3 | 2020 | 55,0 |
+| 2014 | 52,2 | 2021 | 57,0 |
+| 2015 | 53,3 | 2022 | 56,6 |
+| 2016 | 54,3 | 2023 | 58,6 |
+| 2017 | 54,5 | 2024 | 58,1 |
+| 2018 | 55,0 | 2025 | 59,5 |
+| 2019 | 55,6 |      |      |
+
+El error estándar de cada año está entre 0,6 y 0,8 puntos.
+
+## Por departamento
+
+En un solo año, un departamento tiene pocas mujeres en la muestra: el caso más chico es de 121, en 2013. Por eso la comparación usa dos trienios, 2013 a 2015 y 2023 a 2025, y promedia las tres estimaciones anuales de cada uno.
+
+![](departamentos.png)
+
+El promedio nacional pasa de 52,3 % a 58,7 % entre los dos trienios, una diferencia de 6,5 puntos. El gráfico siguiente muestra la diferencia de cada departamento con su intervalo de 95 %.
+
+![](cambio_departamentos.png)
+
+Apurímac tiene el mayor aumento, 13,5 puntos (de 46,2 % a 59,7 %). Le siguen Ayacucho, Áncash, Puno y Huancavelica, todos con cerca de 10 puntos. En 21 de los 25 departamentos el intervalo queda por encima de cero. En San Martín, Ica, Tumbes y Tacna el intervalo incluye el cero. Puno sigue siendo el departamento con el porcentaje más bajo, 38,0 %, aunque partió de 27,8 %.
+
+## Por quintil de riqueza
+
+![](quintiles.png)
+
+| Quintil     | 2013 | 2019 | 2025 |
+|-------------|------|------|------|
+| Q1 inferior | 42,5 | 47,6 | 52,9 |
+| Q2          | 51,5 | 55,7 | 60,4 |
+| Q3          | 52,4 | 55,7 | 61,7 |
+| Q4          | 55,1 | 58,7 | 63,1 |
+| Q5 superior | 55,6 | 60,9 | 60,3 |
+
+La distancia entre el quintil inferior y el superior era de 13,1 puntos en 2013 y es de 7,4 en 2025. Los cuatro quintiles superiores tienen valores cercanos entre sí en todos los años, con intervalos que se superponen; el quintil inferior es el que se separa.
+
+## Por región natural
+
+![](regiones.png)
+
+| Región             | 2013 | 2019 | 2025 |
+|--------------------|------|------|------|
+| Lima Metropolitana | 57,3 | 60,1 | 62,0 |
+| Resto de Costa     | 54,6 | 56,4 | 62,5 |
+| Sierra             | 43,9 | 49,2 | 53,8 |
+| Selva              | 49,8 | 53,8 | 58,3 |
+
+## Quintiles de riqueza dentro de cada departamento
+
+El quintil de riqueza de la ENDES es nacional: ordena todos los hogares del país y los divide en cinco grupos. Dentro de un departamento los cinco grupos no pesan lo mismo.
+
+![](quintiles_departamento.png)
+
+En Huancavelica, 64,6 % de las mujeres unidas vive en hogares del quintil inferior; en el Callao, 1,6 %. Esto ayuda a leer las diferencias entre departamentos, pero no las explica por sí solo. Pasco tiene 30,8 % de mujeres en el quintil inferior y 65,6 % de uso de métodos modernos, uno de los porcentajes más altos. Tacna tiene 5,7 % en el quintil inferior y 51,6 % de uso. Puno y Ayacucho tienen una composición parecida (40,8 % y 42,2 % en el quintil inferior) y porcentajes de uso distintos (38,0 % y 55,2 %).
+
+## Ajustes que pide la base
+
+Trabajar trece años a la vez obliga a resolver diferencias entre archivos que no aparecen cuando se usa un solo año.
+
+- **Nombres de variables.** Suelo trabajar con los nombres en minúsculas. Para la ENDES usé mayúsculas, que es el estándar del programa DHS. Los archivos no son uniformes: en REC0111 el peso se llama `v005` en 2014 y 2016 y `V005` en los demás años, y el identificador de hogar es `hhid` en 2013, 2016 y 2017. En REC91 la región es `sregion` en 2014. La solución es pasar todos los nombres a mayúsculas al leer cada archivo.
+- **Nombres de archivos.** El mismo archivo se llama `REC0111.SAV`, `REC0111.sav` o `REC0111_2023.sav` según el año. La búsqueda de rutas se hace sobre el nombre en minúsculas y acepta el sufijo del año.
+- **Edad.** Desde 2018 el archivo de mujeres incluye a niñas de 12 a 14 años. En 2019 hay 36.922 entrevistas completas y 33.289 son de mujeres de 15 a 49. El filtro de edad tiene que estar escrito aunque en los primeros años no cambie nada.
+- **Estratos con una sola unidad primaria.** Desde 2021 hay estratos con un solo conglomerado en la muestra. El cálculo de errores estándar necesita una regla para esos casos; se usó el ajuste al promedio general (`survey.lonely.psu = "adjust"`).
+- **Etiquetas.** Las etiquetas del quintil de riqueza están en inglés en 2013 y en español después. Los códigos son los mismos. Los códigos de departamento también son los mismos en los trece años; se comprobó antes de comparar.
+- **Pesos.** La suma de los pesos no es el número de mujeres del país. Son pesos normalizados y sirven para porcentajes, no para totales.
+
+## Límites
+
+El indicador se refiere a mujeres actualmente unidas; no incluye a mujeres sexualmente activas que no están unidas. Mide uso declarado, no acceso al método preferido ni necesidad insatisfecha. El promedio de tres años suaviza cambios dentro de cada trienio. Las diferencias entre departamentos, quintiles y regiones son descriptivas.
+
+## En el taller
+
+El uso de métodos modernos es uno de los indicadores que reproducimos desde los microdatos en el [taller ENDES para investigación en salud](/talleres/endes-salud.html). En la Parte 1 se arman la población (mujeres unidas de 15 a 49 años), el caso y el diseño muestral hasta llegar a la cifra del informe del INEI. En la Parte 2 el mismo indicador sirve de resultado para los modelos: asociación, desigualdad y heterogeneidad.
+
+*Fuente: INEI, microdatos de la ENDES 2013 a 2025, módulos de datos básicos de la mujer, historia de nacimientos y anticoncepción, y nupcialidad. Cálculo en R con el paquete survey; varianza por linealización de Taylor.* *Reporte desarrollado con inteligencia artificial a partir de código y resultados validados*
+
+```{=html}

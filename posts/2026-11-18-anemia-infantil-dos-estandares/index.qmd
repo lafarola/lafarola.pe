@@ -1,0 +1,204 @@
+---
+title: "Anemia infantil en la ENDES con dos estándares, 2013 a 2025"
+description: >
+  El estándar anterior y el de la OMS 2024, calculados para los trece años y
+  para los dos grupos de edad que se publican. Qué cambia en la regla y qué
+  ajustes pide la base.
+author: "Gonzalo Urbina"
+date: 2026-11-18
+categories: [ENDES, salud, R]
+draft: false
+---
+
+La ENDES mide la hemoglobina de niñas y niños con una muestra de sangre
+capilar. Hay anemia cuando la hemoglobina, llevada a nivel del mar, queda
+por debajo de un umbral. Desde 2024 el INEI publica el indicador con dos
+estándares: el anterior (RM 363-2022-MINSA) y el que adopta las directrices
+de la OMS de 2024 (RM 251-2024-MINSA). Los microdatos traen las variables
+del estándar nuevo solo en 2024 y 2025. Aquí se calcula para todos los años
+desde 2013.
+
+## Qué cambia entre un estándar y otro
+
+| | Anterior | OMS 2024 |
+|---|---|---|
+| Umbral de 6 a 23 meses | 11,0 g/dl | 10,5 g/dl |
+| Umbral de 24 a 59 meses | 11,0 g/dl | 11,0 g/dl |
+| Ajuste por altitud desde | 1.000 m | 500 m |
+| Fórmula del ajuste | CDC / PNSS y Dirren | OMS 2024 |
+
+Las dos fórmulas restan a la hemoglobina observada una cantidad que crece
+con la altitud, pero no la misma cantidad.
+
+![](ajuste_altitud.png)
+
+| Altitud | Anterior (g/dl) | OMS 2024 (g/dl) |
+|---|---|---|
+| 500 m | 0,0 | 0,3 |
+| 1.000 m | 0,1 | 0,6 |
+| 2.000 m | 0,7 | 1,2 |
+| 3.000 m | 1,8 | 2,0 |
+| 3.800 m | 3,1 | 2,6 |
+| 4.500 m | 4,4 | 3,1 |
+
+Hasta cerca de 3.200 m el estándar nuevo resta más que el anterior. Por
+encima de esa altitud resta menos.
+
+## Cómo se calcula
+
+Se usan tres tablas del cuestionario del hogar:
+
+| Tabla | Qué se toma | Clave |
+|---|---|---|
+| RECH0 | Peso, conglomerado, estrato, altitud, resultado de la entrevista | HHID |
+| RECH1 | Personas del hogar; si durmieron en el hogar la noche anterior | HHID + HVIDX |
+| RECH6 | Edad en meses, hemoglobina observada y ajustada, clasificación de anemia | HHID + HC0 |
+
+Entran al cálculo los niños de hogares con entrevista completa, que
+durmieron en el hogar la noche anterior y tienen una medición válida. En
+2019 son 20.464 niños de 6 a 59 meses en hogares completos; 19.862 durmieron
+en el hogar y 19.508 tienen medición válida. De ellos, 10.535 tienen de 6 a
+35 meses.
+
+Para el estándar anterior se usa la clasificación que trae la base (HC57).
+Para el estándar OMS 2024 se parte de la hemoglobina observada (HC53), la
+altitud del conglomerado (HV040) y la edad en meses (HC1):
+
+```r
+ajuste_oms2024 = if_else(HV040 >= 500,
+                         0.0056384 * HV040 + 0.0000003 * HV040^2,
+                         0),
+hb_oms2024 = floor(HC53 - ajuste_oms2024),
+umbral_oms2024 = if_else(HC1 < 24, 105, 110),
+anemia_oms2024 = case_when(
+  hb_oms2024 < umbral_oms2024 ~ 1,
+  hb_oms2024 >= umbral_oms2024 ~ 0
+)
+```
+
+La hemoglobina está en gramos por litro: 110 equivale a 11,0 g/dl. En 2024 y
+2025 este cálculo se comparó con las variables que publica el INEI (HC56A y
+HC57A). Coincide en los 17.986 niños de 2024 y en los 17.253 de 2025.
+
+## Serie nacional
+
+![](serie.png)
+
+| Año | 6 a 35 meses, anterior | 6 a 35 meses, OMS 2024 | 6 a 59 meses, anterior | 6 a 59 meses, OMS 2024 |
+|---|---|---|---|---|
+| 2013 | 46,4 | 37,3 | 34,0 | 29,1 |
+| 2014 | 46,8 | 37,2 | 35,6 | 30,9 |
+| 2015 | 43,4 | 34,4 | 32,5 | 27,9 |
+| 2016 | 43,6 | 35,0 | 33,3 | 29,1 |
+| 2017 | 43,6 | 34,4 | 34,1 | 29,4 |
+| 2018 | 43,5 | 35,4 | 32,8 | 29,0 |
+| 2019 | 40,1 | 31,4 | 29,5 | 25,4 |
+| 2020 | 38,3 | 29,5 | 27,6 | 23,7 |
+| 2021 | 38,8 | 28,4 | 28,4 | 23,4 |
+| 2022 | 42,4 | 33,5 | 33,6 | 29,2 |
+| 2023 | 43,1 | 34,6 | 33,4 | 29,6 |
+| 2024 | 43,7 | 35,3 | 33,7 | 29,8 |
+| 2025 | 43,4 | 34,9 | 33,4 | 29,5 |
+
+El error estándar va de 0,4 a 1,1 puntos según el año y el grupo. Con el
+estándar OMS 2024 la prevalencia es menor en todos los años: entre 8,2 y
+10,4 puntos en el grupo de 6 a 35 meses, y entre 3,8 y 5,1 puntos en el de
+6 a 59 meses. La forma de la serie es la misma con los dos estándares: baja
+hasta 2020 y 2021, y vuelve en 2022 a valores cercanos a los de 2015 a 2018.
+
+## Por grupo de edad
+
+Promedio de 2023 a 2025, niños de 6 a 59 meses.
+
+![](edades.png)
+
+| Edad | Anterior | OMS 2024 |
+|---|---|---|
+| 6 a 11 meses | 64,8 | 49,1 |
+| 12 a 23 meses | 46,2 | 30,6 |
+| 24 a 35 meses | 29,6 | 31,8 |
+| 36 a 47 meses | 24,5 | 26,0 |
+| 48 a 59 meses | 19,0 | 20,6 |
+
+La diferencia se concentra en los menores de 24 meses, que son los que
+cambian de umbral. De 24 a 59 meses el umbral es el mismo y la prevalencia
+con el estándar nuevo es entre 1,5 y 2,2 puntos mayor, por el cambio en el
+ajuste de altitud. Esto explica que la distancia entre estándares sea mayor
+en el indicador de 6 a 35 meses que en el de 6 a 59: en el primero los
+menores de 24 meses pesan más.
+
+## Por altitud
+
+Promedio de 2023 a 2025, niños de 6 a 59 meses, según la altitud del
+conglomerado.
+
+![](altitud.png)
+
+| Altitud | % de los niños | Anterior | OMS 2024 |
+|---|---|---|---|
+| Menos de 500 m | 59,6 | 30,6 | 24,8 |
+| 500 a 999 m | 7,1 | 24,8 | 35,8 |
+| 1.000 a 1.999 m | 5,5 | 27,6 | 40,5 |
+| 2.000 a 2.999 m | 10,5 | 30,2 | 36,1 |
+| 3.000 a 3.999 m | 16,5 | 50,1 | 36,5 |
+| 4.000 m o más | 0,9 | 63,0 | 28,1 |
+
+Por debajo de 500 m ningún estándar ajusta por altitud y la diferencia viene
+solo del umbral de los menores de 24 meses. Entre 500 y 2.999 m la
+prevalencia sube con el estándar nuevo. Desde 3.000 m baja: de 50,1 % a
+36,5 % entre 3.000 y 3.999 m. El grupo de 4.000 m o más tiene entre 274 y
+398 niños por año y su intervalo es amplio.
+
+El cambio nacional de unos 4 puntos en el grupo de 6 a 59 meses es el
+resultado neto de movimientos de signo contrario según la altitud.
+
+## Ajustes que pide la base
+
+- **Variables que solo existen en dos años.** HC56A y HC57A aparecen en 2024
+  y 2025. Para tener la serie completa hay que reconstruir la regla. La
+  comparación con esos dos años es lo que permite confiar en el cálculo de
+  los once anteriores.
+- **Truncar, no redondear.** La hemoglobina ajustada del estándar nuevo
+  coincide con la del INEI cuando el resultado se trunca al entero inferior.
+  Con redondeo al entero más cercano, parte de los niños queda un gramo por
+  litro por encima.
+- **Dónde empieza el ajuste.** La fórmula de la OMS da valores mayores que
+  cero a cualquier altitud. En los datos del INEI el ajuste se aplica desde
+  500 m; por debajo, la hemoglobina ajustada es igual a la observada.
+- **Unidades.** La base guarda la hemoglobina en gramos por litro, sin
+  decimales. La fórmula anterior está escrita en gramos por decilitro y con
+  la altitud en miles de pies; la nueva, en gramos por litro y con la
+  altitud en metros.
+- **El valor 11,0 en los primeros años.** De 2013 a 2017 hay niños con
+  hemoglobina ajustada de exactamente 11,0 g/dl clasificados con anemia
+  leve (entre 70 y 187 por año). La variable publicada está redondeada y la
+  clasificación se hizo antes de redondear. Desde 2018 no ocurre. Para el
+  estándar anterior se respetó la clasificación del INEI.
+- **Identificar al niño.** HHID identifica al hogar. El niño es HHID más su
+  número de línea, que se llama HVIDX en RECH1 y HC0 en RECH6.
+- **Nombres de variables.** En RECH0 el peso se llama `hv005` en 2014 y 2016
+  y `HV005` en los demás años. Los nombres se pasan a mayúsculas al leer.
+- **Tamaño de muestra.** En 2013 y 2014 hay cerca de 8.000 niños de 6 a 59
+  meses con medición; desde 2015, cerca de 20.000; en 2020, 11.781.
+- **Diseño muestral.** El diseño se declara con todas las personas de
+  hogares con entrevista completa y después se selecciona a los niños. Desde
+  2021 hay estratos con un solo conglomerado; se usó el ajuste al promedio
+  general (`survey.lonely.psu = "adjust"`).
+
+## Límites
+
+La serie con el estándar OMS 2024 de 2013 a 2020 es un cálculo propio, no
+una cifra oficial; de 2021 a 2023 coincide con la que el INEI publica en el
+informe de 2025. La altitud es la del conglomerado, no la de cada
+vivienda. La medición es en sangre capilar. El indicador no distingue la
+causa de la anemia. Los promedios de tres años suavizan cambios dentro del
+periodo. Las diferencias por edad y altitud son descriptivas.
+
+## En el taller
+
+La anemia infantil es uno de los indicadores que reproducimos desde los microdatos en el [taller ENDES para investigación en salud](/talleres/endes-salud.html). En la Parte 1 se llega a las cifras del informe del INEI con los dos estándares, desde RECH0, RECH1 y RECH6 y con el diseño muestral declarado. En la Parte 2 el mismo indicador sirve de resultado para los modelos: asociación, desigualdad y heterogeneidad.
+
+*Fuente: INEI, microdatos de la ENDES 2013 a 2025, módulos de
+características del hogar y de peso, talla y hemoglobina. Definiciones:
+INEI, informes principales de la ENDES 2023 y 2025, sección 9.5. Cálculo en
+R con el paquete survey; varianza por linealización de Taylor.* *Reporte desarrollado con inteligencia artificial a partir de código y resultados validados*

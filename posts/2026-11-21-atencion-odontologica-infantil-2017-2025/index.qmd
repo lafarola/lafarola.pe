@@ -1,0 +1,181 @@
+---
+title: "Atención odontológica en menores de 12 años en la ENDES, 2017 a 2025"
+description: >
+  El indicador por edad, área, quintil de riqueza y departamento, con nueve
+  años del cuestionario de salud. Qué clave y qué peso usa, y qué ajustes
+  pide la base.
+author: "Gonzalo Urbina"
+date: 2026-11-21
+categories: [ENDES, salud, R]
+draft: false
+---
+
+El indicador es el porcentaje de niñas y niños menores de 12 años que
+recibió atención odontológica en los seis meses anteriores a la encuesta,
+según el adulto responsable. Viene del cuestionario de salud, no del de la
+mujer ni del de biometría. Se calcula con cuatro tablas:
+
+| Tabla | Unidad | Qué se toma |
+|---|---|---|
+| CSALUD08 | Niño | Edad, respuesta del responsable, atención odontológica, peso y conglomerado |
+| RECH0 | Hogar | Estrato, área y departamento |
+| RECH1 | Persona | Sexo del niño |
+| RECH23 | Hogar | Quintil de riqueza |
+
+El niño se identifica con el hogar (HHID) y su número de línea (QS801, que
+corresponde a HVIDX en RECH1). El peso es el del cuestionario de salud para
+menores de 12 años (PESOMEN12). La serie empieza en 2017 porque desde ese
+año el identificador, el conglomerado y el peso tienen los mismos nombres
+en la tabla.
+
+## Quiénes entran
+
+| Año | Registros | Respondió el responsable | Atendidos en 6 meses |
+|---|---|---|---|
+| 2017 | 43.144 | 42.391 | 12.065 |
+| 2019 | 43.501 | 42.115 | 12.757 |
+| 2020 | 21.406 | 20.510 | 3.768 |
+| 2021 | 41.508 | 39.584 | 5.919 |
+| 2025 | 39.922 | 36.011 | 11.351 |
+
+En 2025, 5 de los niños con responsable entrevistado no tienen peso y
+quedan fuera; el denominador es 36.006. En 2019 el cálculo coincide con lo
+publicado por el INEI: 31,0 % nacional, 32,9 % urbana, 25,5 % rural, 19,7 %
+de 0 a 2 años, 33,4 % de 3 a 5 y 34,7 % de 6 a 11, con los mismos tamaños
+de muestra.
+
+## Serie nacional y por edad
+
+![](edad.png)
+
+| Año | Total | 0 a 2 años | 3 a 5 años | 6 a 11 años | Urbana | Rural |
+|---|---|---|---|---|---|---|
+| 2017 | 30,1 | 20,4 | 31,0 | 34,2 | 32,5 | 23,4 |
+| 2018 | 30,4 | 19,6 | 32,1 | 34,3 | 32,4 | 24,8 |
+| 2019 | 31,0 | 19,7 | 33,4 | 34,7 | 32,9 | 25,5 |
+| 2020 | 19,6 | 11,9 | 21,2 | 22,1 | 21,0 | 15,4 |
+| 2021 | 15,8 | 9,8 | 16,5 | 17,9 | 16,5 | 13,4 |
+| 2022 | 22,8 | 12,9 | 23,9 | 26,1 | 23,8 | 19,4 |
+| 2023 | 28,6 | 15,7 | 29,7 | 33,1 | 29,9 | 24,3 |
+| 2024 | 31,9 | 18,1 | 32,6 | 36,7 | 33,2 | 27,4 |
+| 2025 | 32,9 | 21,3 | 34,8 | 36,3 | 34,1 | 28,8 |
+
+El error estándar nacional está entre 0,3 y 0,6 puntos. La serie baja de
+31,0 % en 2019 a 15,8 % en 2021 y vuelve a 32,9 % en 2025. La baja ocurre
+en todos los grupos de edad y en las dos áreas.
+
+Las otras respuestas muestran a dónde se movió ese porcentaje:
+
+![](respuestas.png)
+
+| Año | 0 a 6 meses | 7 a 23 meses | Dos o más años | Nunca | No recuerda |
+|---|---|---|---|---|---|
+| 2019 | 31,0 | 17,1 | 9,7 | 41,9 | 0,4 |
+| 2020 | 19,6 | 23,6 | 11,9 | 44,4 | 0,4 |
+| 2021 | 15,8 | 13,5 | 22,6 | 47,9 | 0,2 |
+| 2022 | 22,8 | 11,0 | 19,0 | 47,0 | 0,3 |
+| 2025 | 32,9 | 17,5 | 9,8 | 39,5 | 0,3 |
+
+En 2020 sube la atención de hace 7 a 23 meses; en 2021 y 2022, la de hace
+dos o más años. "Nunca" llega a 47,9 % en 2021. Cerca de cuatro de cada
+diez niños nunca recibieron atención en todos los años; ese grupo incluye a
+los más pequeños.
+
+## Comparación entre trienios
+
+Para comparar se usan dos trienios, 2017 a 2019 y 2023 a 2025, y se
+promedian las tres estimaciones anuales de cada uno. A nivel nacional la
+diferencia es de 0,6 puntos (de 30,5 % a 31,1 %), con un intervalo que
+incluye el cero.
+
+| Grupo | 2017 a 2019 | 2023 a 2025 | Diferencia |
+|---|---|---|---|
+| 0 a 2 años | 19,9 | 18,4 | -1,5 |
+| 3 a 5 años | 32,2 | 32,4 | 0,2 |
+| 6 a 11 años | 34,4 | 35,4 | 1,0 |
+| Urbana | 32,6 | 32,4 | -0,2 |
+| Rural | 24,6 | 26,9 | 2,3 |
+
+El grupo de 0 a 2 años es el único que queda por debajo del primer
+trienio, con un intervalo que no incluye el cero. El área rural sube 2,3
+puntos.
+
+## Por quintil de riqueza
+
+![](quintiles.png)
+
+| Quintil | 2017 a 2019 | 2023 a 2025 | Diferencia |
+|---|---|---|---|
+| Q1 inferior | 22,8 | 24,8 | 2,0 |
+| Q2 | 28,7 | 29,2 | 0,5 |
+| Q3 | 31,7 | 31,1 | -0,7 |
+| Q4 | 34,9 | 34,6 | -0,3 |
+| Q5 superior | 40,1 | 41,4 | 1,3 |
+
+El orden de los quintiles se mantiene en todos los años: el porcentaje
+sube con la riqueza. Solo en el quintil inferior el intervalo de la
+diferencia queda por encima de cero. La distancia entre el superior y el
+inferior es de 17,3 puntos en el primer trienio y de 16,6 en el último.
+
+## Por departamento
+
+![](departamentos.png)
+
+![](cambio_departamentos.png)
+
+En el último trienio el porcentaje más alto es el de Apurímac (47,1 %),
+seguido de Huancavelica (42,2 %) y Tacna (40,3 %). Los más bajos son
+Ucayali (16,3 %) y Piura (21,4 %).
+
+En seis departamentos el intervalo de la diferencia queda por encima de
+cero; los mayores aumentos son los de Cajamarca (de 28,3 % a 37,8 %) y
+Loreto (de 22,8 % a 30,6 %). En tres queda por debajo: Ayacucho (de 44,9 %
+a 38,2 %), Lima (de 35,8 % a 33,5 %) y Madre de Dios (de 31,3 % a 28,5 %).
+En Lambayeque y el Callao el intervalo toca el cero. En los otros 14 lo
+incluye.
+
+## Ajustes que pide la base
+
+- **Dos números de línea en la misma tabla.** QS801 es el niño; QS802 es
+  el adulto que responde. Unir con RECH1 por QS802 asigna al niño el sexo
+  del adulto.
+- **El peso del cuestionario de salud.** PESOMEN12 existe solo para los
+  niños cuyo responsable respondió (QS802A = 1). Ese grupo es a la vez el
+  universo del diseño y el denominador. El peso del hogar o el de la mujer
+  dan otra cifra.
+- **No se exige que el niño haya dormido en el hogar.** Ese filtro es de
+  anemia, no de este indicador.
+- **Niños sin peso.** En 2025 hay 5 niños con responsable entrevistado y
+  sin PESOMEN12. No pueden entrar al diseño y se cuentan aparte.
+- **La unidad de tiempo.** QS804U dice si la última atención se informó en
+  meses (1), en dos o más años (2) o no se recuerda (8). La cantidad de
+  meses (QS804C) solo se lee cuando QS804U es 1.
+- **"No recuerda" no es "no fue".** Entre 83 y 169 niños por año tienen esa
+  respuesta. Se quedan en el denominador y no suman al numerador, como en
+  la tabulación del INEI.
+- **Desde 2017.** Antes de ese año el identificador del hogar, el
+  conglomerado y el peso no tienen los mismos nombres en CSALUD08; la serie
+  empieza ahí.
+- **El quintil está en otra tabla.** HV270 no está en RECH0 sino en
+  RECH23, y se une por hogar.
+- **Estratos con una sola unidad primaria.** Se usó el ajuste al promedio
+  general (`survey.lonely.psu = "adjust"`).
+- **Tamaño de muestra.** Cerca de 40.000 niños por año, salvo 2020, con
+  20.510.
+
+## Límites
+
+El indicador mide uso de servicios informado por un adulto, no salud
+bucal, caries ni calidad de la atención. La baja de 2020 y 2021 coincide
+con los años de la pandemia y con una muestra menor en 2020; aquí no se
+evaluó si cambió la forma de aplicar el cuestionario. El promedio de tres
+años suaviza cambios dentro de cada trienio. Las diferencias por edad,
+área, quintil y departamento son descriptivas.
+
+## En el taller
+
+La atención odontológica infantil es uno de los indicadores que reproducimos desde los microdatos en el [taller ENDES para investigación en salud](/talleres/endes-salud.html). En la Parte 1 se trabaja con el cuestionario de salud, su clave y su peso propio, hasta llegar a la cifra del informe del INEI. En la Parte 2 el mismo indicador sirve de resultado para los modelos: asociación, desigualdad y heterogeneidad.
+
+*Fuente: INEI, microdatos de la ENDES 2017 a 2025, cuestionario de salud
+y módulos del hogar. Cálculo en R con el paquete survey; varianza por
+linealización de Taylor.* *Reporte desarrollado con inteligencia artificial a partir de código y resultados validados*

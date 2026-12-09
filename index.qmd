@@ -29,17 +29,17 @@ Sin humo: código real, datos reales, resultados que van directo a tu tesis o
 paper.
 
 ::: {.card-curso}
-#### Sesión gratuita - ENUT 2024 en 2 horas
+#### Taller · ENDES para investigación en salud
 
-**5 horas y 7 minutos al día de trabajo no remunerado para las mujeres;
-2 horas y 9 minutos para los hombres.** Es la cifra oficial de la primera
-encuesta de uso del tiempo del Perú en catorce años, y la reprodujimos al
-minuto. Una sesión en vivo y gratuita para dejarte trabajando con la ENUT
-2024: llaves y factores correctos, la cifra oficial reproducida, dos cuadros
-propios y tres réplicas posibles. Sábado 19 de septiembre, 9 a 11 am. Script
-y datos incluidos. Cupos limitados.
+**Del informe del INEI a los modelos de los artículos.** Reproduces cifras
+oficiales de la ENDES y, con los mismos microdatos, corres los modelos de
+la investigación publicada: asociación, desigualdad, heterogeneidad y
+medición. Siete unidades grabadas desde el 18 de diciembre y dos sesiones en vivo,
+el 19 de diciembre y el 2 de enero. Early bird S/ 149 hasta el jueves 17
+de diciembre. Hay una sesión introductoria gratuita el miércoles 16 de
+diciembre.
 
-[Inscríbete gratis →](talleres/enut-2024.qmd){.btn-farola}
+[Ver el taller →](talleres/endes-salud.qmd){.btn-farola}
 :::
 
 ## Del blog
