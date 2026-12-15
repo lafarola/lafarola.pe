@@ -10,7 +10,218 @@
 <atom:link href="https://lafarola.pe/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Plomería de datos peruanos, IA bajo tu dirección, y de vez en cuando una herejía sobre cómo enseñamos economía.</description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Tue, 08 Dec 2026 05:00:00 GMT</lastBuildDate>
+<lastBuildDate>Tue, 15 Dec 2026 05:00:00 GMT</lastBuildDate>
+<item>
+  <title>Razón de prevalencia y razón de momios con la ENDES</title>
+  <dc:creator>Gonzalo Urbina</dc:creator>
+  <link>https://lafarola.pe/posts/2026-11-24-razon-de-prevalencia-y-razon-de-momios/</link>
+  <description><![CDATA[ 
+
+
+
+
+<p>Cuando queremos estudiar un resultado binario en los datos de una encuesta, la regresión logística suele ser la opción por defecto. Esta forma de análisis devuelve como resultado un <em>odds ratio</em> (OR), razón de momios en castellano. Sin embargo, la pregunta que a menudo queremos responder con este análisis es ligeramente diferente: ¿cuánto más frecuente es el resultado en un grupo? Esta medida se conoce como <em>razón de prevalencia</em> (RP). En este post hacemos una comparación de las dos medidas con la misma variable de resultado y las mismas covariables explicativas por año, de 2013 a 2025.</p>
+<section id="el-resultado-y-los-grupos" class="level2">
+<h2 class="anchored" data-anchor-id="el-resultado-y-los-grupos">El resultado y los grupos</h2>
+<p>El resultado que vamos a analizar es haber sido expuesta a violencia física y/o sexual de pareja en los últimos 12 meses, en mujeres de 15 a 49 años alguna vez unidas, usando el mismo universo y dominio que el indicador oficial. Comparamos dos covariables:</p>
+<ul>
+<li><strong>Consumo de alcohol de la pareja</strong> (D113 y D114, módulo de violencia): no bebe; bebe y nunca se embriaga; se embriaga algunas veces; se embriaga con frecuencia. El grupo de referencia es “no bebe”.</li>
+<li><strong>Quintil de riqueza</strong> (V190): el grupo de referencia es el quintil superior.</li>
+</ul>
+<p>Los modelos se ajustan además por edad (15-24, 25-34, 35-49), educación (superior, secundaria, sin nivel o primaria) y área.</p>
+<p><img src="https://lafarola.pe/posts/2026-11-24-razon-de-prevalencia-y-razon-de-momios/prevalencia_alcohol.png" class="img-fluid"></p>
+<p>En el grupo cuya pareja se embriaga con frecuencia la prevalencia está entre 21,0 % y 37,4 % según el año. En el grupo cuya pareja no bebe, entre 4,7 % y 8,1 %.</p>
+</section>
+<section id="a-mano-sin-modelo" class="level2">
+<h2 class="anchored" data-anchor-id="a-mano-sin-modelo">A mano, sin modelo</h2>
+<p>Con dos prevalencias se calculan las dos razones. La RP divide las proporciones. El OR divide las chances, donde la chance es p / (1 - p).</p>
+<p>En 2025, 21,5 % frente a 5,3 %:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Pareja se embriaga con frecuencia</th>
+<th>Pareja no bebe</th>
+<th>Razón</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Prevalencia</td>
+<td>0,215</td>
+<td>0,053</td>
+<td>RP = 4,06</td>
+</tr>
+<tr class="even">
+<td>Chance, p / (1 - p)</td>
+<td>0,274</td>
+<td>0,056</td>
+<td>OR = 4,90</td>
+</tr>
+</tbody>
+</table>
+<p>Cuando las dos prevalencias son bajas, la chance se parece a la prevalencia y el OR se parece a la RP. Cuando una de ellas es alta, como aquí, el OR queda más lejos de 1 que la RP. Con el quintil inferior frente al superior en 2025 (7,6 % frente a 3,5 %), la RP es 2,18 y el OR, 2,27.</p>
+</section>
+<section id="tres-modelos-la-misma-fórmula" class="level2">
+<h2 class="anchored" data-anchor-id="tres-modelos-la-misma-fórmula">Tres modelos, la misma fórmula</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1">enlaces <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(</span>
+<span id="cb1-2">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"RP Poisson"</span>      <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">quasipoisson</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">link =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"log"</span>),</span>
+<span id="cb1-3">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"RP log-binomial"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">quasibinomial</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">link =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"log"</span>),</span>
+<span id="cb1-4">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"OR logística"</span>    <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">quasibinomial</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">link =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"logit"</span>)</span>
+<span id="cb1-5">)</span>
+<span id="cb1-6"></span>
+<span id="cb1-7">formula_alcohol <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> violencia_12m <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> alcohol_pareja <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> quintil <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> edad <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> educacion <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> area</span></code></pre></div></div>
+<p>Los tres se ajustan con <code>svyglm()</code> sobre el diseño de cada año (conglomerado, estrato y peso), con el dominio seleccionado con <code>subset()</code>. Los dos primeros usan el enlace logarítmico, así que exp(coeficiente) es una RP; el tercero usa el logit y exp(coeficiente) es un OR.</p>
+<ul>
+<li><strong>Poisson con varianza robusta.</strong> Trata el 0/1 como un conteo. La varianza de <code>svyglm()</code> ya es la del diseño, así que no hace falta un ajuste aparte.</li>
+<li><strong>Log-binomial.</strong> Es el modelo binomial con enlace logarítmico. Puede no converger, porque las probabilidades predichas tienen que quedar por debajo de 1. Se le da un punto de partida: el logaritmo de la prevalencia en el intercepto y cero en los demás coeficientes.</li>
+</ul>
+<p>En los 13 años y los dos modelos, los tres enlaces convergieron. Las RP de Poisson y log-binomial difieren en menos de 2,5 % entre sí en el contraste de alcohol.</p>
+</section>
+<section id="resultados" class="level2">
+<h2 class="anchored" data-anchor-id="resultados">Resultados</h2>
+<p><img src="https://lafarola.pe/posts/2026-11-24-razon-de-prevalencia-y-razon-de-momios/rp_or.png" class="img-fluid"></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Año</th>
+<th>RP Poisson</th>
+<th>RP log-binomial</th>
+<th>OR logística</th>
+<th>OR / RP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2013</td>
+<td>4,31</td>
+<td>4,34</td>
+<td>6,01</td>
+<td>1,39</td>
+</tr>
+<tr class="even">
+<td>2015</td>
+<td>5,40</td>
+<td>5,28</td>
+<td>8,28</td>
+<td>1,53</td>
+</tr>
+<tr class="odd">
+<td>2019</td>
+<td>3,22</td>
+<td>3,26</td>
+<td>3,99</td>
+<td>1,24</td>
+</tr>
+<tr class="even">
+<td>2021</td>
+<td>4,28</td>
+<td>4,34</td>
+<td>5,30</td>
+<td>1,24</td>
+</tr>
+<tr class="odd">
+<td>2024</td>
+<td>5,45</td>
+<td>5,47</td>
+<td>7,07</td>
+<td>1,30</td>
+</tr>
+<tr class="even">
+<td>2025</td>
+<td>3,71</td>
+<td>3,70</td>
+<td>4,51</td>
+<td>1,21</td>
+</tr>
+</tbody>
+</table>
+<p><em>Pareja que se embriaga con frecuencia frente a pareja que no bebe, ajustado por quintil, edad, educación y área.</em></p>
+<p>En el contraste de alcohol el OR es entre 1,21 y 1,53 veces la RP, según el año. En el contraste de quintiles, entre 1,02 y 1,11 veces. La diferencia depende de qué tan alta es la prevalencia en los grupos que se comparan, no del método de estimación.</p>
+<p>Los intervalos del OR también son más anchos. En 2025, la RP de Poisson es 3,71 (2,39 a 5,78) y el OR, 4,51 (2,72 a 7,47).</p>
+</section>
+<section id="cómo-leer-cada-uno" class="level2">
+<h2 class="anchored" data-anchor-id="cómo-leer-cada-uno">Cómo leer cada uno</h2>
+<ul>
+<li><strong>RP 3,71:</strong> entre las mujeres cuya pareja se embriaga con frecuencia, la prevalencia de violencia es 3,71 veces la de las mujeres cuya pareja no bebe, con las mismas covariables.</li>
+<li><strong>OR 4,51:</strong> la chance de violencia es 4,51 veces la de las mujeres cuya pareja no bebe, con las mismas covariables. No equivale a decir que la violencia es 4,51 veces más frecuente.</li>
+</ul>
+<p>Las dos son correctas si se describen así. El problema aparece cuando un OR se lee como si fuera una RP.</p>
+</section>
+<section id="ajustes-que-pide-la-base" class="level2">
+<h2 class="anchored" data-anchor-id="ajustes-que-pide-la-base">Ajustes que pide la base</h2>
+<ul>
+<li><strong>El alcohol de la pareja son dos preguntas.</strong> D113 dice si la pareja toma; D114, con qué frecuencia se embriaga, y solo tiene respuesta si D113 es 1. Las cuatro categorías se arman con las dos.</li>
+<li><strong>La categoría de referencia.</strong> En R, la referencia es el primer nivel del factor. Se fija al definir la variable (<code>factor(..., levels = ...)</code>) para no depender del orden alfabético.</li>
+<li><strong>Pasar argumentos a <code>svyglm()</code> dentro de una función.</strong> Llamado de forma directa dentro de otra función, <code>svyglm()</code> no encontró el enlace ni el punto de partida. Se usó <code>do.call()</code> para entregarle los valores ya calculados.</li>
+<li><strong>Un modelo que no converge no detiene el resto.</strong> Cada ajuste va dentro de <code>possibly()</code>; si falla, se anota como no convergido y se sigue con el año siguiente. Con estos datos no hizo falta.</li>
+</ul>
+</section>
+<section id="límites" class="level2">
+<h2 class="anchored" data-anchor-id="límites">Límites</h2>
+<p>Las razones describen asociaciones en datos transversales y no son efectos causales. El consumo de alcohol de la pareja lo informa la mujer. Las covariables son pocas y no agotan las diferencias entre grupos. Las estimaciones de un año para el grupo cuya pareja se embriaga con frecuencia descansan en pocas mujeres, y sus intervalos son amplios.</p>
+</section>
+<section id="en-el-taller" class="level2">
+<h2 class="anchored" data-anchor-id="en-el-taller">En el taller</h2>
+<p>La comparación entre razón de prevalencia y razón de momios es la Unidad 4 del <a href="../../talleres/endes-salud.html">taller ENDES para investigación en salud</a>: la misma asociación estimada con regresión log-binomial, con Poisson de varianza robusta y con logística, sobre indicadores que antes se reproducen contra el informe del INEI.</p>
+<p><em>Fuente: INEI, microdatos de la ENDES 2013 a 2025, módulos de datos básicos de la mujer, nupcialidad y violencia familiar. Cálculo en R con los paquetes survey y purrr.</em></p>
+
+
+</section>
+
+ ]]></description>
+  <category>ENDES</category>
+  <category>métodos</category>
+  <category>R</category>
+  <guid>https://lafarola.pe/posts/2026-11-24-razon-de-prevalencia-y-razon-de-momios/</guid>
+  <pubDate>Tue, 15 Dec 2026 05:00:00 GMT</pubDate>
+</item>
 <item>
   <title>La cifra oficial: indicadores de la ENDES desde los microdatos</title>
   <dc:creator>Gonzalo Urbina</dc:creator>
