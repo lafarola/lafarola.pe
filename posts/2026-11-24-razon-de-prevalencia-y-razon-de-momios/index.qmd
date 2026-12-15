@@ -1,0 +1,145 @@
+---
+title: "Razón de prevalencia y razón de momios con la ENDES"
+description: >
+  La misma asociación entre violencia de pareja y consumo de alcohol de la
+  pareja, medida con tres modelos. Cuándo el OR se aleja de la RP y cómo se
+  ajusta cada modelo con el diseño muestral.
+author: "Gonzalo Urbina"
+date: 2026-12-15
+categories: [ENDES, métodos, R]
+draft: false
+---
+
+Cuando queremos estudiar un resultado binario en los datos de una encuesta, la regresión logística suele ser la opción por defecto. Esta forma de análisis devuelve como resultado un *odds ratio* (OR), razón de momios en castellano. Sin embargo, la pregunta que a menudo queremos responder con este análisis es ligeramente diferente: ¿cuánto más frecuente es el resultado en un grupo? Esta medida se conoce como *razón de prevalencia* (RP). En este post hacemos una comparación de las dos medidas con la misma variable de resultado y las mismas covariables explicativas por año, de 2013 a 2025.
+
+## El resultado y los grupos
+
+El resultado que vamos a analizar es haber sido expuesta a violencia física y/o sexual de pareja en los últimos 12 meses, en mujeres de 15 a 49 años alguna vez unidas, usando el mismo universo y dominio que el indicador oficial. Comparamos dos covariables:
+
+- **Consumo de alcohol de la pareja** (D113 y D114, módulo de violencia):
+  no bebe; bebe y nunca se embriaga; se embriaga algunas veces; se embriaga
+  con frecuencia. El grupo de referencia es "no bebe".
+- **Quintil de riqueza** (V190): el grupo de referencia es el quintil superior.
+
+Los modelos se ajustan además por edad (15-24, 25-34, 35-49), educación
+(superior, secundaria, sin nivel o primaria) y área.
+
+![](prevalencia_alcohol.png)
+
+En el grupo cuya pareja se embriaga con frecuencia la prevalencia está
+entre 21,0 % y 37,4 % según el año. En el grupo cuya pareja no bebe, entre
+4,7 % y 8,1 %.
+
+## A mano, sin modelo
+
+Con dos prevalencias se calculan las dos razones. La RP divide las
+proporciones. El OR divide las chances, donde la chance es p / (1 - p).
+
+En 2025, 21,5 % frente a 5,3 %:
+
+| | Pareja se embriaga con frecuencia | Pareja no bebe | Razón |
+|---|---|---|---|
+| Prevalencia | 0,215 | 0,053 | RP = 4,06 |
+| Chance, p / (1 - p) | 0,274 | 0,056 | OR = 4,90 |
+
+Cuando las dos prevalencias son bajas, la chance se parece a la
+prevalencia y el OR se parece a la RP. Cuando una de ellas es alta, como
+aquí, el OR queda más lejos de 1 que la RP. Con el quintil inferior frente
+al superior en 2025 (7,6 % frente a 3,5 %), la RP es 2,18 y el OR, 2,27.
+
+## Tres modelos, la misma fórmula
+
+```r
+enlaces <- list(
+  "RP Poisson"      = quasipoisson(link = "log"),
+  "RP log-binomial" = quasibinomial(link = "log"),
+  "OR logística"    = quasibinomial(link = "logit")
+)
+
+formula_alcohol <- violencia_12m ~ alcohol_pareja + quintil + edad + educacion + area
+```
+
+Los tres se ajustan con `svyglm()` sobre el diseño de cada año (conglomerado,
+estrato y peso), con el dominio seleccionado con `subset()`. Los dos
+primeros usan el enlace logarítmico, así que exp(coeficiente) es una RP; el
+tercero usa el logit y exp(coeficiente) es un OR.
+
+- **Poisson con varianza robusta.** Trata el 0/1 como un conteo. La varianza
+  de `svyglm()` ya es la del diseño, así que no hace falta un ajuste
+  aparte.
+- **Log-binomial.** Es el modelo binomial con enlace logarítmico. Puede no
+  converger, porque las probabilidades predichas tienen que quedar por
+  debajo de 1. Se le da un punto de partida: el logaritmo de la prevalencia
+  en el intercepto y cero en los demás coeficientes.
+
+En los 13 años y los dos modelos, los tres enlaces convergieron. Las RP de
+Poisson y log-binomial difieren en menos de 2,5 % entre sí en el contraste
+de alcohol.
+
+## Resultados
+
+![](rp_or.png)
+
+| Año | RP Poisson | RP log-binomial | OR logística | OR / RP |
+|---|---|---|---|---|
+| 2013 | 4,31 | 4,34 | 6,01 | 1,39 |
+| 2015 | 5,40 | 5,28 | 8,28 | 1,53 |
+| 2019 | 3,22 | 3,26 | 3,99 | 1,24 |
+| 2021 | 4,28 | 4,34 | 5,30 | 1,24 |
+| 2024 | 5,45 | 5,47 | 7,07 | 1,30 |
+| 2025 | 3,71 | 3,70 | 4,51 | 1,21 |
+
+*Pareja que se embriaga con frecuencia frente a pareja que no bebe,
+ajustado por quintil, edad, educación y área.*
+
+En el contraste de alcohol el OR es entre 1,21 y 1,53 veces la RP, según
+el año. En el contraste de quintiles, entre 1,02 y 1,11 veces. La
+diferencia depende de qué tan alta es la prevalencia en los grupos que se
+comparan, no del método de estimación.
+
+Los intervalos del OR también son más anchos. En 2025, la RP de Poisson es
+3,71 (2,39 a 5,78) y el OR, 4,51 (2,72 a 7,47).
+
+## Cómo leer cada uno
+
+- **RP 3,71:** entre las mujeres cuya pareja se embriaga con frecuencia, la
+  prevalencia de violencia es 3,71 veces la de las mujeres cuya pareja no
+  bebe, con las mismas covariables.
+- **OR 4,51:** la chance de violencia es 4,51 veces la de las mujeres
+  cuya pareja no bebe, con las mismas covariables. No equivale a
+  decir que la violencia es 4,51 veces más frecuente.
+
+Las dos son correctas si se describen así. El problema aparece cuando un OR
+se lee como si fuera una RP.
+
+## Ajustes que pide la base
+
+- **El alcohol de la pareja son dos preguntas.** D113 dice si la pareja
+  toma; D114, con qué frecuencia se embriaga, y solo tiene respuesta si
+  D113 es 1. Las cuatro categorías se arman con las dos.
+- **La categoría de referencia.** En R, la referencia es el primer nivel
+  del factor. Se fija al definir la variable (`factor(..., levels = ...)`)
+  para no depender del orden alfabético.
+- **Pasar argumentos a `svyglm()` dentro de una función.** Llamado de forma
+  directa dentro de otra función, `svyglm()` no encontró el enlace ni el
+  punto de partida. Se usó `do.call()` para entregarle los valores ya
+  calculados.
+- **Un modelo que no converge no detiene el resto.** Cada ajuste va dentro
+  de `possibly()`; si falla, se anota como no convergido y se sigue con el
+  año siguiente. Con estos datos no hizo falta.
+
+## Límites
+
+Las razones describen asociaciones en datos transversales y no son efectos
+causales. El consumo de alcohol de la pareja lo informa la mujer. Las
+covariables son pocas y no agotan las diferencias entre grupos. Las
+estimaciones de un año para el grupo cuya pareja se embriaga con
+frecuencia descansan en pocas mujeres, y sus intervalos son amplios.
+
+## En el taller
+
+La comparación entre razón de prevalencia y razón de momios es la Unidad 4 del [taller ENDES para investigación en salud](/talleres/endes-salud.html): la misma asociación estimada con regresión log-binomial, con Poisson de varianza robusta y con logística, sobre indicadores que antes se reproducen contra el informe del INEI.
+
+*Fuente: INEI, microdatos de la ENDES 2013 a 2025, módulos de datos
+básicos de la mujer, nupcialidad y violencia familiar. Cálculo en R con
+los paquetes survey y purrr.*
